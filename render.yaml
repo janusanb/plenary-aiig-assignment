@@ -1,0 +1,30 @@
+databases:
+  - name: aiig-deliverables-db
+    databaseName: aiig_deliverables
+    plan: free
+    region: oregon
+services:
+  - type: web
+    name: aiig-deliverables-backend
+    runtime: docker
+    region: oregon
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: aiig-deliverables-db
+          property: connectionString
+      - key: CORS_ORIGINS_EXTRA
+        sync: false
+  - type: web
+    runtime: static
+    name: aiig-deliverables-frontend
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        sync: false
